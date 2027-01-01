@@ -25,11 +25,11 @@ export const projects: Project[] = [
     about: 'For one client, we built a furniture system around their exact workflow. It taught me a lot about development work, and about building with AI agents.',
   },
   {
-    name: 'This portfolio',
+    name: 'Beacon',
     tint: 'blue',
-    summary: 'The site you are looking at',
-    about: 'The fire is a small simulation, printed again as dots on every frame.',
-    detail: 'Next.js, TypeScript, Tailwind CSS, WebGL',
+    summary: 'Onboarding that plugs into other web apps',
+    about: 'Built to help our clients onboard new users. You write a guide once, and it appears inside the connected app without redeploying it. A step can wait until the user has really done the task.',
+    detail: 'Next.js, TypeScript, Supabase',
   },
 ];
 
