@@ -1,13 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { projects } from '@/lib/content';
+import { projects, type Project } from '@/lib/content';
 import { turn } from '@/lib/turn';
 import { Fire } from './fire/fire';
 import { Reveal } from './reveal';
+import { Showcase } from './showcase';
+
+const allPictures = projects.flatMap((project) => project.pictures ?? []);
 
 export function Projects() {
   const [open, setOpen] = useState(projects[0]);
+  const [picture, setPicture] = useState(projects[0].pictures?.[0] ?? null);
+
+  function pick(project: Project) {
+    if (project === open) return;
+    setOpen(project);
+    setPicture(project.pictures?.[0] ?? null);
+  }
+  function next() {
+    const all = open.pictures;
+    if (all && picture) setPicture(all[(all.indexOf(picture) + 1) % all.length]);
+  }
 
   // On phones the order is names, flame, details. On larger screens the flame stands to the right of both.
   return (
@@ -18,7 +32,7 @@ export function Projects() {
             <button
               type="button"
               aria-pressed={project === open}
-              onClick={() => setOpen(project)}
+              onClick={() => pick(project)}
               className="line display cursor-pointer rounded-sm py-[5px] whitespace-nowrap text-faint hover:text-soft aria-pressed:text-ink desk:py-1"
             >
               {project.name}
@@ -26,7 +40,19 @@ export function Projects() {
           </li>
         ))}
       </ul>
-      <Fire scene="projects" tint={open.tint} className="-mx-5 h-[540px] desk:col-start-2 desk:row-span-4 desk:row-start-1 desk:mx-0 desk:h-[clamp(600px,100svh,800px)]" />
+      <div className="relative -mx-5 flex h-[540px] flex-col items-center justify-center gap-3 px-5 [--stage:540px] desk:col-start-2 desk:row-span-4 desk:row-start-1 desk:mx-0 desk:h-(--stage) desk:px-0 desk:[--stage:clamp(600px,100svh,800px)]">
+        <Fire scene="projects" tint={open.pictures ? null : open.tint} className="absolute inset-0" />
+        {allPictures.length > 0 && <Showcase pictures={allPictures} picture={picture} tint={open.tint} onNext={next} />}
+        {open.pictures && (
+          <ul className="flex flex-wrap justify-center gap-x-6">
+            {open.pictures.map((each, i) => (
+              <li key={each.src} className="rise" style={turn(4 + i)}>
+                <button type="button" aria-pressed={each === picture} onClick={() => setPicture(each)} className="line cursor-pointer rounded-sm py-1.5 text-soft aria-pressed:text-ink">{each.label}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <div aria-live="polite" className="min-h-[215px] max-w-[330px] desk:col-start-1 desk:row-start-3">
         <div key={open.name}>
           <h2 className="rise" style={turn(2)}>{open.summary}</h2>

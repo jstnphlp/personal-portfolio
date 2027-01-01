@@ -9,7 +9,11 @@ export const tagline = 'Looking for my first software engineering role';
 export const story =
   'I spent about eight months starting two businesses. Neither took off the way I hoped, and both taught me a lot. Now I am starting from scratch as a software engineer.';
 
-export type Project = { name: string; tint: Tint; summary: string; about: string; detail?: string };
+/** `focus` is the part to keep in view when a phone crops the picture, as in CSS object-position. It must be two percentages. */
+export type Picture = { src: string; /** A silent recording to play instead, with `src` as its first frame. */ video?: string; label: string; alt: string; width: number; height: number; focus?: string };
+
+/** A project with pictures shows them in place of the flame. */
+export type Project = { name: string; tint: Tint; summary: string; about: string; detail?: string; pictures?: Picture[] };
 
 export const projects: Project[] = [
   {

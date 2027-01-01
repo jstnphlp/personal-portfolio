@@ -89,6 +89,11 @@
   .fire[data-scene="footer"] {
     background-size: 100% 100%;
   }
+  /* Leaves time for the dots to shrink away first. */
+  .fire[data-out] {
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+  }
   /* The picture is only fetched when the live fire cannot run. */
   .fire[data-picture] {
     background-image: var(--picture);
@@ -97,6 +102,42 @@
   .fire[data-scene="projects"][data-picture] {
     background: var(--color-ink);
     mask: var(--picture) center / contain no-repeat;
+  }
+
+  /* Pictures of a project. The canvas reaches past them so the flames have room, and only shows during a burn. */
+  .showcase {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    @variant desk {
+      width: min(100%, (var(--stage) - 130px) * 1.6);
+      aspect-ratio: 8 / 5;
+    }
+    :is(img, video) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      visibility: hidden;
+    }
+    :is(img, video)[data-on] {
+      visibility: visible;
+    }
+    canvas {
+      position: absolute;
+      inset: -170px -20px -40px;
+      width: calc(100% + 40px);
+      height: calc(100% + 210px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    &[data-burning] :is(img, video) {
+      visibility: hidden;
+    }
+    &[data-burning] canvas {
+      visibility: visible;
+    }
   }
   @media (scripting: none) {
     .fire {
