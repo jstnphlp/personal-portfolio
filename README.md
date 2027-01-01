@@ -1,10 +1,19 @@
-# Personal Portfolio
+# Justin Philip Martinez, portfolio
 
-Minimal Next.js starter using TypeScript, App Router and Tailwind CSS.
+One page, in blue and white, with a live fire printed as dots. Built with Next.js, TypeScript, Tailwind CSS and WebGL.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Run `npm run lint` and `npm run build` to validate changes.
+Open http://localhost:3000. Run `npm run lint` and `npm run build` to check changes.
+
+## Where things are
+
+- `lib/content.ts` holds every word and link on the page. Text in [square brackets] is still to be filled in.
+- `components/fire/scenes.ts` sets the shape, size and dots of the three fires.
+- `components/fire/engine.ts` and `shaders.ts` run the fire on the graphics card.
+- `public/fire` holds still pictures of the fires, for browsers that cannot draw them live.
+
+The fire stops moving for visitors who have asked their device to reduce motion.

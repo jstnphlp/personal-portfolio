@@ -1,1 +1,72 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #1020a8;
+  --color-soft: #5664cf;
+  --color-faint: #7f8be0;
+  --font-sans: var(--font-host-grotesk), Arial, sans-serif;
+  /* Must match DESK in components/fire/scenes.ts. */
+  --breakpoint-desk: 900px;
+}
+
+@layer base {
+  html {
+    background: #fff;
+    color-scheme: light;
+  }
+  body {
+    color: var(--color-ink);
+    font-size: 18px;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .display {
+    font-size: 31px;
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    @variant desk {
+      font-size: 48px;
+    }
+  }
+
+  .fire {
+    --picture: var(--phone);
+    touch-action: pan-y;
+    background: center / contain no-repeat;
+    @variant desk {
+      --picture: var(--desk);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .fire[data-scene="hero"] {
+    background-position: right bottom;
+  }
+  .fire[data-scene="footer"] {
+    background-size: 100% 100%;
+  }
+  /* The picture is only fetched when the live fire cannot run. */
+  .fire[data-picture] {
+    background-image: var(--picture);
+  }
+  @media (scripting: none) {
+    .fire {
+      background-image: var(--picture);
+    }
+  }
+}
