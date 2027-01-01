@@ -27,7 +27,7 @@ export const projects: Project[] = [
   {
     name: 'Beacon',
     tint: 'blue',
-    summary: 'Onboarding that plugs into other web apps',
+    summary: 'Onboarding for other web apps',
     about: 'Built to help our clients onboard new users. You write a guide once, and it appears inside the connected app without redeploying it. A step can wait until the user has really done the task.',
     detail: 'Next.js, TypeScript, Supabase',
   },
