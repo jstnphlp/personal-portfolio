@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Host_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { name } from '@/lib/content';
+import { SoundSwitch } from '@/components/sound-switch';
 import './globals.css';
 
 const hostGrotesk = Host_Grotesk({ subsets: ['latin'], weight: '400', variable: '--font-host-grotesk' });
@@ -20,7 +21,10 @@ export const viewport: Viewport = { themeColor: '#ffffff' };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={hostGrotesk.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SoundSwitch />
+      </body>
     </html>
   );
 }
