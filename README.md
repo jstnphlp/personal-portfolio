@@ -14,7 +14,7 @@ Open http://localhost:3000. Run `npm run lint` and `npm run build` to check chan
 - `lib/content.ts` holds every word and link on the page. Text in [square brackets] is still to be filled in.
 - `components/fire/scenes.ts` sets the shape, size and dots of the three fires.
 - `components/fire/engine.ts` and `shaders.ts` run the fire on the graphics card.
-- `lib/sound.ts` makes the fire and typewriter sounds. Sound starts off and has one switch.
+- `lib/sound.ts` plays the fire and typewriter sounds in `public/sound`. Sound starts off and has one switch.
 - `public/fire` holds still pictures of the fires, for browsers that cannot draw them live.
 
 Nothing moves for visitors who have asked their device to reduce motion.

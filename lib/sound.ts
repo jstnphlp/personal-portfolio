@@ -1,13 +1,23 @@
-// Every sound is made in the browser, so there are no audio files to load.
+// A crackling fire and typewriter keys. See public/sound/CREDITS.txt for where they come from.
 // Sound starts off, because browsers only allow it after the visitor clicks something.
+// The files are only downloaded when the visitor turns sound on.
 
 type Listener = () => void;
+type Studio = { context: AudioContext; out: GainNode; keys: AudioBuffer | null };
+
+/** fire.mp3 is a 24 second loop with half a second of itself added at each end, so the join is never heard. */
+const FIRE_LOOP = { loopStart: 0.25, loopEnd: 24.25 };
+/** typewriter.wav holds this many key strikes, one after another, each this many seconds long. */
+const KEYS = 5;
+const KEY_LENGTH = 0.15;
+/** Seconds between key strikes, so fast typing does not turn into a buzz. */
+const KEY_GAP = 0.07;
 
 let on = false;
 let studio: Studio | null = null;
+let lastKey = 0;
+let lastStrike = -1;
 const listeners = new Set<Listener>();
-
-type Studio = { context: AudioContext; out: GainNode; noise: AudioBuffer };
 
 export const isSoundOn = () => on;
 
@@ -30,71 +40,41 @@ export function toggleSound() {
   listeners.forEach((listener) => listener());
 }
 
-/** One typewriter key. Does nothing while sound is off. */
+/** Strikes one typewriter key. Does nothing while sound is off. */
 export function typeKey(character: string) {
-  if (!on || !studio) return;
+  if (!on || !studio?.keys) return;
+  const { context, out, keys } = studio;
+  if (context.currentTime - lastKey < KEY_GAP) return;
+  lastKey = context.currentTime;
+
+  // Never the same strike twice in a row, and each a little different in pitch and weight.
+  const strike = (lastStrike + 1 + Math.floor(Math.random() * (KEYS - 1))) % KEYS;
+  lastStrike = strike;
   const space = character === ' ';
-  burst(studio, { pitch: space ? 1300 : 2300 + Math.random() * 1100, width: 1.4, length: 0.03, volume: space ? 0.16 : 0.24 });
-  burst(studio, { pitch: space ? 150 : 230, width: 1.2, length: 0.05, volume: 0.3 });
+  const source = new AudioBufferSourceNode(context, { buffer: keys, playbackRate: (space ? 0.8 : 1) * (0.94 + Math.random() * 0.12) });
+  const level = new GainNode(context, { gain: (space ? 0.24 : 0.38) + Math.random() * 0.12 });
+  source.connect(level).connect(out);
+  source.start(0, strike * KEY_LENGTH, KEY_LENGTH);
 }
 
 function open(): Studio {
   const context = new AudioContext();
-  const out = context.createGain();
-  out.gain.value = 0;
-  const limiter = context.createDynamicsCompressor();
-  out.connect(limiter).connect(context.destination);
-  const made = { context, out, noise: whiteNoise(context) };
+  const out = new GainNode(context, { gain: 0 });
+  out.connect(new DynamicsCompressorNode(context, { threshold: -10 })).connect(context.destination);
+  const made: Studio = { context, out, keys: null };
 
-  // The body of the fire: a low roar and a little air, both slowly swelling.
-  layer(made, { type: 'lowpass', pitch: 190, volume: 0.5, sway: 0.16, every: 7 });
-  layer(made, { type: 'bandpass', pitch: 720, volume: 0.05, sway: 0.025, every: 4.3 });
-  crackle(made);
+  const load = async (file: string) => context.decodeAudioData(await (await fetch(`/sound/${file}`)).arrayBuffer());
+  load('typewriter.wav').then((keys) => {
+    made.keys = keys;
+  }, console.error);
+  load('fire.mp3').then((buffer) => {
+    const fire = new AudioBufferSourceNode(context, { buffer, loop: true, ...FIRE_LOOP });
+    fire.connect(new GainNode(context, { gain: 1.5 })).connect(out);
+    fire.start(0, FIRE_LOOP.loopStart);
+  }, console.error);
 
   document.addEventListener('visibilitychange', () => {
     void (document.hidden || !on ? context.suspend() : context.resume());
   });
   return made;
-}
-
-/** Small pops at uneven times, like wood burning. */
-function crackle(made: Studio) {
-  if (on && !document.hidden) {
-    const pops = Math.random() < 0.18 ? 3 : 1;
-    for (let i = 0; i < pops; i++) {
-      const loud = Math.random() ** 3;
-      burst(made, { pitch: 900 + Math.random() * 3200, width: 2.5, length: 0.008 + loud * 0.035, volume: 0.07 + loud * 0.4, wait: i * (0.02 + Math.random() * 0.05) });
-    }
-  }
-  window.setTimeout(() => crackle(made), 40 + Math.random() ** 2 * 620);
-}
-
-function burst({ context, out, noise }: Studio, { pitch, width, length, volume, wait = 0 }: { pitch: number; width: number; length: number; volume: number; wait?: number }) {
-  const start = context.currentTime + wait;
-  const source = new AudioBufferSourceNode(context, { buffer: noise });
-  const filter = new BiquadFilterNode(context, { type: 'bandpass', frequency: pitch, Q: width });
-  const level = new GainNode(context, { gain: volume });
-  level.gain.setValueAtTime(volume, start);
-  level.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  source.connect(filter).connect(level).connect(out);
-  source.start(start, Math.random() * (noise.duration - 1), length);
-}
-
-function layer({ context, out, noise }: Studio, { type, pitch, volume, sway, every }: { type: BiquadFilterType; pitch: number; volume: number; sway: number; every: number }) {
-  const source = new AudioBufferSourceNode(context, { buffer: noise, loop: true });
-  const filter = new BiquadFilterNode(context, { type, frequency: pitch, Q: 0.6 });
-  const level = new GainNode(context, { gain: volume });
-  const swell = new OscillatorNode(context, { frequency: 1 / every });
-  const depth = new GainNode(context, { gain: sway });
-  swell.connect(depth).connect(level.gain);
-  source.connect(filter).connect(level).connect(out);
-  source.start();
-  swell.start();
-}
-
-function whiteNoise(context: AudioContext) {
-  const buffer = context.createBuffer(1, context.sampleRate * 6, context.sampleRate);
-  const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-  return buffer;
 }

@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { Fire } from '@/components/fire/fire';
 import { Links } from '@/components/links';
 import { Projects } from '@/components/projects';
@@ -26,21 +25,9 @@ export default function Home() {
           <Typewriter text={story} className="display max-w-[19em] text-pretty" />
         </section>
         <Projects />
-        <Reveal as="section" id="about" aria-label="About" className="grid gap-x-10 gap-y-12 px-5 py-[90px] desk:grid-cols-[400px_1fr] desk:px-10 desk:pt-[170px] desk:pb-[150px]">
-          <div className="max-w-[330px]">
-            <h2 className="rise" style={turn(0)}>{about.school}</h2>
-            <p className="rise text-soft" style={turn(1)}>{about.words}</p>
-          </div>
-          <dl className="display">
-            <dt className="rise" style={turn(2)}>{about.tools.label}</dt>
-            <dd className="text-soft">
-              {about.tools.names.map((tool, i, all) => (
-                <Fragment key={tool}>
-                  <span className="rise inline-block" style={turn(3 + i)}>{tool}{i < all.length - 1 && ','}</span>{' '}
-                </Fragment>
-              ))}
-            </dd>
-          </dl>
+        <Reveal as="section" id="about" aria-label="About" className="grid gap-x-10 gap-y-4 px-5 py-[90px] desk:grid-cols-[400px_1fr] desk:px-10 desk:pt-[170px] desk:pb-[150px]">
+          <h2 className="rise desk:pt-1.5" style={turn(0)}>{about.school}</h2>
+          <p className="rise max-w-[27em] text-[21px] leading-[1.38] tracking-[-0.02em] text-pretty text-soft desk:text-[28px]" style={turn(1)}>{about.words}</p>
         </Reveal>
       </main>
       <footer id="contact" className="relative h-[max(560px,100svh)] overflow-hidden">

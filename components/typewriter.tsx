@@ -7,7 +7,7 @@ import { isSoundOn, onSoundChange, typeKey } from '@/lib/sound';
 function pauseAfter(character: string) {
   if (character === '.') return 420;
   if (character === ',') return 180;
-  return 16 + Math.random() * 26;
+  return 26 + Math.random() * 32;
 }
 
 /** Types its text when it comes into view. The full text always holds its space, so nothing moves. */

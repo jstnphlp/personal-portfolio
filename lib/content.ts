@@ -32,7 +32,6 @@ export const about = {
   school: 'Mapúa University, Computer Science',
   words:
     'Why software? Working with clients showed me how easy it has become to build things. But building is not enough. It has to fit the way people really work, and the numbers behind it have to make sense. That is the kind of engineer I want to become.',
-  tools: { label: 'This site', names: ['Next.js', 'TypeScript', 'Tailwind CSS', 'WebGL'] },
 };
 
 /** Without an `href`, the label shows as plain text, so the site never has a link that goes nowhere. */
