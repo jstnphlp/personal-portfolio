@@ -4,7 +4,7 @@ import { head } from './shaders';
 import { tints, type Tint } from './tints';
 
 /** How long the flames take to cross the screen, in milliseconds. */
-const LENGTH = 1600;
+const LENGTH = 850;
 /** The part of the way through at which the whole screen is covered. */
 const COVERED = 0.5;
 const DOT = 15;
@@ -54,7 +54,8 @@ export function createSwoosh(): Swoosh | null {
   let frame = 0;
 
   function begin(run: Run) {
-    const density = Math.min(1.5, window.devicePixelRatio || 1);
+    // About a million pixels at most, so that large screens stay smooth.
+    const density = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1.1e6 / (window.innerWidth * window.innerHeight)));
     canvas.width = Math.round(window.innerWidth * density);
     canvas.height = Math.round(window.innerHeight * density);
     gl.viewport(0, 0, canvas.width, canvas.height);
