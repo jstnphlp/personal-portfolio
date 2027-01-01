@@ -1,37 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { projects, type Project } from '@/lib/content';
+import { useState } from 'react';
+import { projects } from '@/lib/content';
 import { turn } from '@/lib/turn';
 import { Fire } from './fire/fire';
-import { createSwoosh, type Swoosh } from './fire/swoosh';
 import { Reveal } from './reveal';
 
 export function Projects() {
-  // The name lights up at once. The rest changes while the flames cover the screen.
-  const [picked, setPicked] = useState(projects[0]);
   const [open, setOpen] = useState(projects[0]);
-  const swoosh = useRef<Swoosh | null>(null);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // Waits until the page has settled, so it does not slow the first view.
-    const timer = window.setTimeout(() => {
-      swoosh.current = createSwoosh();
-    }, 1200);
-    return () => {
-      window.clearTimeout(timer);
-      swoosh.current?.stop();
-      swoosh.current = null;
-    };
-  }, []);
-
-  function pick(project: Project) {
-    if (project === picked) return;
-    setPicked(project);
-    if (swoosh.current) swoosh.current.play(project.tint, () => setOpen(project));
-    else setOpen(project);
-  }
 
   // On phones the order is names, flame, details. On larger screens the flame stands to the right of both.
   return (
@@ -41,8 +17,8 @@ export function Projects() {
           <li key={project.name} className="rise" style={turn(i)}>
             <button
               type="button"
-              aria-pressed={project === picked}
-              onClick={() => pick(project)}
+              aria-pressed={project === open}
+              onClick={() => setOpen(project)}
               className="line display cursor-pointer rounded-sm py-[5px] whitespace-nowrap text-faint hover:text-soft aria-pressed:text-ink desk:py-1"
             >
               {project.name}
