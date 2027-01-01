@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Host_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { name } from '@/lib/content';
+import { SmoothScroll } from '@/components/smooth-scroll';
 import { SoundSwitch } from '@/components/sound-switch';
 import './globals.css';
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={hostGrotesk.variable}>
       <body>
         {children}
+        <SmoothScroll />
         <SoundSwitch />
       </body>
     </html>

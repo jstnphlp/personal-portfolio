@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 
-type Props = { as?: 'div' | 'header' | 'section'; id?: string; className?: string; 'aria-label'?: string; children: ReactNode };
+type Props = { as?: 'div' | 'header' | 'section'; id?: string; className?: string; 'aria-label'?: string; 'data-tint'?: string; children: ReactNode };
 
 /** When this comes into view, everything inside with the `rise` class appears one after another. */
 export function Reveal({ as = 'div', children, ...rest }: Props) {

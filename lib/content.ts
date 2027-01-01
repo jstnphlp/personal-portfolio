@@ -1,28 +1,33 @@
 // All the words on the site live here.
 // Text in [square brackets] is a placeholder: replace it before the site goes live.
 
+import type { Tint } from '@/components/fire/tints';
+
 export const name = 'Justin Philip Martinez';
 export const tagline = 'Looking for my first software engineering role';
 
 export const story =
   'I spent about eight months starting two businesses. Neither took off the way I hoped, and both taught me a lot. Now I am starting from scratch as a software engineer.';
 
-export type Project = { name: string; summary: string; about: string; detail?: string };
+export type Project = { name: string; tint: Tint; summary: string; about: string; detail?: string };
 
 export const projects: Project[] = [
   {
     name: 'beyond.ink',
+    tint: 'teal',
     summary: 'A printing shop I started with a friend',
     about: 'It was meant to be our way into tech, so we offered web development and custom systems next to the printing. It taught me that business is about knowing your numbers, because then you can play around with them.',
   },
   {
     name: 'Prometheus',
+    tint: 'red',
     summary: 'A software business',
     about: 'For one client, we built a furniture system around their exact workflow. It taught me a lot about development work, and about building with AI agents.',
   },
   {
     name: 'This portfolio',
-    summary: 'The site you are looking at, built with Claude Code',
+    tint: 'blue',
+    summary: 'The site you are looking at',
     about: 'The fire is a small simulation, printed again as dots on every frame.',
     detail: 'Next.js, TypeScript, Tailwind CSS, WebGL',
   },

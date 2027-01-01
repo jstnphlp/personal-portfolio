@@ -7,7 +7,7 @@ export function Links({ links, after, className = '' }: { links: SiteLink[]; aft
       {links.map(({ label, href }, i) => (
         <li key={label} className="rise" style={turn(after + i)}>
           {href ? (
-            <a href={href} className="inline-block rounded-sm py-[11px] underline-offset-[6px] hover:underline">{label}</a>
+            <a href={href} className="line inline-block rounded-sm py-[11px] [--line-up:9px]">{label}</a>
           ) : (
             <span className="inline-block py-[11px]">{label}</span>
           )}

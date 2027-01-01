@@ -1,7 +1,8 @@
 import { sceneFor, ZOOM, type SceneName } from './scenes';
 import { head, passes, quad, type Pass } from './shaders';
+import { tints, type Tint } from './tints';
 
-export type Fire = { reprint: () => void; stop: () => void };
+export type Fire = { reprint: (tint: Tint) => void; stop: () => void };
 
 type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; w: number; h: number };
 type Program = { program: WebGLProgram; at: (name: string) => WebGLUniformLocation | null };
@@ -15,7 +16,7 @@ const FRAME = 1 / 60;
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
 /** Lights a fire inside `host`. Returns null if this browser cannot draw it. */
-export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void): Fire | null {
+export function lightFire(host: HTMLElement, name: SceneName, firstTint: Tint, onLost: () => void): Fire | null {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false });
   if (!context || !(context.getExtension('EXT_color_buffer_float') || context.getExtension('EXT_color_buffer_half_float'))) return null;
@@ -28,11 +29,7 @@ export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void
     programs[key] = built;
   }
 
-  // One triangle that covers the whole canvas.
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  coverWithTriangle(gl);
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: 9, y: 9, vx: 0, vy: 0, press: 0 };
@@ -43,6 +40,8 @@ export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void
   let settling = 0;
   let ink = 0; // 0 is blank paper, 1 is fully printed dots
   let erasing = false;
+  let tint = firstTint;
+  let nextTint = firstTint;
   let frame = 0;
   let last = 0;
   let resizeTimer = 0;
@@ -95,6 +94,10 @@ export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, heat[0].texture);
     gl.generateMipmap(gl.TEXTURE_2D);
+    const { program, at } = programs.show;
+    gl.useProgram(program);
+    gl.uniform3fv(at('lit'), tints[tint].lit);
+    gl.uniform3fv(at('deep'), tints[tint].deep);
     draw('show', null, { heat: heat[0] });
   }
 
@@ -136,6 +139,7 @@ export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void
       ink = Math.max(0, ink - beat * 4.5);
       if (!ink) {
         erasing = false;
+        tint = nextTint;
         steps(30, ready);
       }
     } else ink = Math.min(1, ink + beat * 2.6);
@@ -218,14 +222,28 @@ export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void
   start();
 
   return {
-    reprint() {
-      if (!calm.matches) erasing = true;
+    reprint(to) {
+      nextTint = to;
+      if (!calm.matches) {
+        erasing = true;
+        return;
+      }
+      tint = to;
+      start();
     },
     stop,
   };
 }
 
-function buildProgram(gl: WebGL2RenderingContext, fragment: string): Program | null {
+/** One triangle that covers the whole canvas. */
+export function coverWithTriangle(gl: WebGL2RenderingContext) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+}
+
+export function buildProgram(gl: WebGL2RenderingContext, fragment: string): Program | null {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, quad], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type);

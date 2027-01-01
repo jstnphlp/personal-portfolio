@@ -29,14 +29,47 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 4px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
 }
 
 @layer components {
+  /* Each project brings its own colours. The dots to match are in components/fire/tints.ts. */
+  [data-tint="teal"] {
+    --color-ink: #2e5b64;
+    --color-soft: #55767d;
+    --color-faint: #78979e;
+  }
+  [data-tint="red"] {
+    --color-ink: #b8140b;
+    --color-soft: #c9443a;
+    --color-faint: #d6746b;
+  }
+  [data-tint] {
+    color: var(--color-ink);
+  }
+
+  /* An underline that draws in from the left and leaves to the right. */
+  .line {
+    background: linear-gradient(currentColor, currentColor) 100% calc(100% - var(--line-up, 3px)) / 0 max(1px, 0.055em) no-repeat;
+    transition:
+      background-size 0.5s cubic-bezier(0.3, 0.7, 0.1, 1),
+      color 0.3s;
+    @media (hover: hover) {
+      &:hover {
+        background-position-x: 0;
+        background-size: 100% max(1px, 0.055em);
+      }
+    }
+  }
+
+  .swoosh {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
   .display {
     font-size: 31px;
     line-height: 1.14;
@@ -68,6 +101,11 @@
   /* The picture is only fetched when the live fire cannot run. */
   .fire[data-picture] {
     background-image: var(--picture);
+  }
+  /* Used as a stencil here, so the picture can take the project's colour. */
+  .fire[data-scene="projects"][data-picture] {
+    background: var(--color-ink);
+    mask: var(--picture) center / contain no-repeat;
   }
   @media (scripting: none) {
     .fire {
