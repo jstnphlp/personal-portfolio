@@ -60,8 +60,8 @@ export function typeKey(character: string) {
 /** How far into whoosh.mp3 it is loudest, in seconds. */
 const WHOOSH_PEAK = 0.62;
 
-/** The rush of the flames that sweep between projects. It is loudest as they cover the screen, and crosses from left to right with them. */
-export function whoosh(seconds: number) {
+/** The rush of the flames that sweep between projects. It is loudest when they cover the screen, `coveredAt` of the way through, and crosses from left to right with them. */
+export function whoosh(seconds: number, coveredAt: number) {
   if (!on || !studio?.whoosh) return;
   const { context, out, whoosh: buffer } = studio;
   const rate = 0.87 + Math.random() * 0.06;
@@ -71,7 +71,7 @@ export function whoosh(seconds: number) {
   const side = new StereoPannerNode(context, { pan: -0.8 });
   side.pan.linearRampToValueAtTime(0.8, context.currentTime + seconds);
   source.connect(volume).connect(side).connect(out);
-  source.start(0, Math.max(0, WHOOSH_PEAK - (seconds / 2) * rate));
+  source.start(0, Math.max(0, WHOOSH_PEAK - seconds * coveredAt * rate));
 }
 
 function open(): Studio {

@@ -15,7 +15,7 @@ Open http://localhost:3000. Run `npm run lint` and `npm run build` to check chan
 - `components/fire/scenes.ts` sets the shape, size and dots of the three fires.
 - `components/fire/engine.ts` and `shaders.ts` run the fire on the graphics card.
 - `components/fire/tints.ts` holds the dot colours for each project. The matching text colours are in `app/globals.css`.
-- `components/fire/swoosh.ts` is the wall of flame between projects.
+- `components/fire/swoosh.ts` is the fireball that crosses the screen between projects. `public/fire/fireball.webp` holds its simulated flames.
 - `lib/sound.ts` plays the fire and typewriter sounds in `public/sound`. Sound starts off and has one switch.
 - `public/fire` holds still pictures of the fires, for browsers that cannot draw them live.
 
