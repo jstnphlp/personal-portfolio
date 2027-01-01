@@ -3,32 +3,57 @@ import { head } from './shaders';
 import { tints, type Tint } from './tints';
 
 /** How long a picture takes to burn, in milliseconds. */
-const LENGTH = 1300;
-const DOT = 9;
+const LENGTH = 1700;
+const DOT = 7;
 
-// Fire climbs the picture. Above the fire is the old picture, scorched where the flames touch it. Below it is the new one.
+// The picture burns like paper, from its bottom left corner to its top right one.
+// Every spot has its own moment to burn, so the edge is ragged and holes open ahead of it. Before a spot goes, it scorches, curls, chars and glows.
 // Distances are in picture heights, measured from the bottom left corner of the picture.
 const burning = `uniform vec4 box; uniform vec2 has; uniform float way, line; uniform vec3 hot; uniform sampler2D before, after;
 float ridge(vec2 p){ float r = 1. - abs(2. * n(p) - 1.); return r * r; }
 // Long pointed tongues that sway and climb.
 float licks(vec2 q){ q.x += .3 * (n(q * vec2(2.2, 2.) + 11.) - .5) + .09 * (n(q * vec2(7., 5.5)) - .5); return .6 * ridge(q * vec2(3.6, .8)) + .4 * ridge(q * vec2(8.5, 1.9) + 4.); }
-float edge(float x){ return mix(-.12, 1.1, way) + .1 * (n(vec2(x * 2.6, 3. + way * 2.)) - .5) + .035 * (n(vec2(x * 13., way * 5.)) - .5); }
+float slope(){ return length(vec2(1. / asp, 1.)); }
+// How far the fire still has to go before it reaches this spot. Below zero, the spot is gone.
+float left(vec2 c){
+  float rough = .26 * (n(c * 3.1 + 5.) - .5) + .11 * (n(c * 8.3) - .5) + .05 * (n(c * 21.) - .5) + .022 * (n(c * 55.) - .5);
+  float hole = .2 * S(.72, .95, n(c * 4.3 + 40.));
+  return (c.x / asp + c.y) / slope() + rough - hole - mix(-.42, 2. / slope() + .32, way);
+}
 vec4 over(vec4 top, vec4 under){ return top + under * (1. - top.a); }
 void main(){
-  vec2 at = (uv - box.xy) / box.zw, c = at * vec2(asp, 1.); float ahead = c.y - edge(c.x), px = fwidth(c.y);
+  vec2 at = (uv - box.xy) / box.zw, c = at * vec2(asp, 1.); float l = left(c), px = fwidth(c.y);
   float inside = step(0., min(min(at.x, at.y), min(1. - at.x, 1. - at.y)));
-  vec3 old = texture(before, at).rgb; old = mix(old, deep * .35, S(.1, .0, ahead + .05 * n(c * 22.))) ;
-  vec4 page = mix(vec4(texture(after, at).rgb, 1.) * has.y, vec4(old, 1.) * has.x, S(-px, px, ahead)) * inside;
-  // Two rows of flames stand on the burning edge: a pale one behind and a darker one in front.
-  float power = S(0., .12, way) * S(1., .8, way), sides = S(-.03, .06, c.x) * S(asp + .03, asp - .06, c.x);
+  // The paper buckles in the heat.
+  vec2 bend = (vec2(n(c * 7. + 3.), n(c * 7. + 60.)) - .5) * .07 * S(.2, .0, l);
+  vec3 old = texture(before, at + bend).rgb; float grain = n(c * 34.) * .6 + n(c * 90.) * .4;
+  old *= mix(vec3(1.), vec3(.74, .5, .3), S(.3, .1, l + .1 * (grain - .5)));
+  old = mix(old, vec3(.07, .045, .04), S(.15, .045, l + .07 * (grain - .5)));
+  // Sparks crawl through the char, and the very edge glows.
+  float ember = S(.075, .01, l) * S(.52, .8, n(c * 48. + time * 1.5)); old = mix(old, mix(lit, hot, ember), ember * .9);
+  float glow = S(.03, .004, l); old = mix(old, mix(lit, mix(hot, vec3(1.), .45), S(.014, .0, l)), glow);
+  // The new picture lies underneath, in the shadow of the old one.
+  vec3 fresh = texture(after, at).rgb * (1. - .45 * has.x * S(-.07, .0, l));
+  vec4 paper = mix(vec4(old, 1.) * has.x, vec4(mix(lit, hot, .6), 1.) * glow, 1. - has.x);
+  vec4 page = mix(vec4(fresh, 1.) * has.y, paper, S(-px, px, l)) * inside;
   vec2 rim = min(at, 1. - at) * vec2(asp, 1.); page.rgb = mix(page.rgb, deep, .2 * step(min(rim.x, rim.y), line) * page.a);
+  // Flames stand on the burning edge in clumps, with gaps that show the char. A pale row is behind and a darker one in front.
+  float power = S(1., .86, way), near = 0.;
   for (float k = 0.; k < 2.; k++) {
-    mat2 R = mat2(.866, .5, -.5, .866); float size = mix(.75, 1., k); vec2 p = R * c * rows / size, cen = floor(p) + .5, d = transpose(R) * cen / rows * size;
-    float up = d.y - edge(d.x) + .03, tall = mix(.42, .25, k) * mix(.45, 1., power) * mix(.7, 1.15, n(vec2(d.x * 1.7 + k * 9., time * 1.5)));
-    float heat = (1. - up / tall + 1.7 * (licks(vec2(d.x + k * 7.3, d.y * .9 - time * 1.5)) - .42)) * S(-.045, .03, up) * sides * power;
-    float w = px * rows / size, r = .76 * S(.05, .5, heat), a = S(w, -w, length(p - cen) - r) * step(.03, r);
-    vec3 tone = k < 1. ? mix(hot, lit, S(.35, 1., heat)) : mix(mix(lit, deep, S(.1, .6, heat)), hot, S(.9, 1.35, heat));
+    mat2 R = mat2(.866, .5, -.5, .866); float size = mix(.7, .9, k); vec2 p = R * c * rows / size, cen = floor(p) + .5, d = transpose(R) * cen / rows * size;
+    float up = left(d) * slope(), clump = S(.42, .72, n(vec2((d.x - d.y * .6) * 2.9 + k * 13., time * .9 + k * 5.)));
+    float tall = mix(.36, .2, k) * clump * power + .001, sides = S(-.02, .03, d.x) * S(asp + .02, asp - .03, d.x) * S(-.03, .0, d.y) * step(d.y - up, 1.02);
+    float heat = (1. - up / tall + 1.5 * (licks(vec2(d.x + k * 7.3, d.y * .9 - time * 1.7)) - .42)) * S(-.035, .0, up) * sides * S(.02, .1, tall);
+    float w = px * rows / size, r = .76 * S(.05, .6, heat), a = S(w, -w, length(p - cen) - r) * step(.03, r);
+    vec3 tone = k < 1. ? mix(hot, lit, S(.5, 1.3, heat)) : mix(mix(hot, lit, S(.1, .45, heat)), deep, S(.45, 1., heat));
     page = over(vec4(tone, 1.) * a, page);
+  }
+  // Sparks break off and float away.
+  for (float k = 0.; k < 2.; k++) {
+    vec2 q = c * mix(15., 23., k) - vec2(time * .9 + .5 * sin(c.y * 7. + time * 3. + k), time * mix(6., 9., k)), cell = floor(q); float luck = h1(cell + k * 31.);
+    vec2 spot = .25 + .5 * vec2(h1(cell + 7.), h1(cell + 19.)); float l2 = (c.x / asp + c.y) / slope() - mix(-.42, 2. / slope() + .32, way);
+    float size = .13 * S(.8, 1., luck) * S(.62, .1, l2) * S(-.16, .02, l2) * power, w = px * mix(15., 23., k);
+    float a = S(w, -w, length(q - cell - spot) - size) * step(.02, size); page = over(vec4(mix(lit, hot, luck), 1.) * a, page);
   }
   o = page; }`;
 
@@ -82,7 +107,7 @@ export function createBurner(canvas: HTMLCanvasElement, frame: HTMLElement): Bur
       cancelAnimationFrame(request);
       const outer = canvas.getBoundingClientRect();
       const inner = frame.getBoundingClientRect();
-      const density = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2e6 / (outer.width * outer.height)));
+      const density = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.3e6 / (outer.width * outer.height)));
       canvas.width = Math.round(outer.width * density);
       canvas.height = Math.round(outer.height * density);
       crop.width = Math.round(inner.width * density);

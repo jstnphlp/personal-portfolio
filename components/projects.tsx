@@ -46,7 +46,7 @@ export function Projects() {
         {/* Always takes the same space, so a burning picture never jumps. */}
         <div className="flex h-[100px] flex-col items-center pt-3">
           {open.pictures && (
-            <ul className="flex flex-wrap justify-center gap-x-6">
+            <ul className="flex flex-wrap justify-center gap-x-4 desk:gap-x-6">
               {open.pictures.map((each, i) => (
                 <li key={each.src} className="rise" style={turn(4 + i)}>
                   <button type="button" aria-pressed={each === picture} onClick={() => setPicture(each)} className="line cursor-pointer rounded-sm py-1.5 text-soft aria-pressed:text-ink">{each.label}</button>

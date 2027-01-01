@@ -40,8 +40,8 @@ export const projects: Project[] = [
     detail: 'Next.js, TypeScript, Supabase',
     note: 'The plant shop and its numbers are made up.',
     pictures: [
-      { src: '/beacon/demo.mp4', phone: '/beacon/demo-phone.mp4', label: 'Demo', alt: 'A recording of a Beacon guide inside a demo plant shop. It welcomes a new user, points at each button in turn, and finishes once the first plant is saved.' },
-      { src: '/beacon/editor.webp', label: 'Editor', alt: 'The Beacon guide editor, with the steps of a guide on the left and a live preview on the right.', focus: '92% 50%' },
+      { src: '/beacon/make.mp4', phone: '/beacon/make-phone.mp4', label: 'Editor', alt: 'A recording of the Beacon dashboard. Someone writes a new guide while the live preview updates, saves it as a draft and publishes it.' },
+      { src: '/beacon/demo.mp4', phone: '/beacon/demo-phone.mp4', label: 'In an app', alt: 'A recording of a Beacon guide inside a demo plant shop. It welcomes a new user, points at each button in turn, and finishes once the first plant is saved.' },
       { src: '/beacon/guides.webp', label: 'Guides', alt: 'Two published guides in Beacon, each with its steps listed in order.', focus: '38% 50%' },
       { src: '/beacon/analytics.webp', label: 'Analytics', alt: 'The Beacon analytics page with demo numbers: guides started, guides completed, and the step where people stopped.', focus: '38% 50%' },
     ],
