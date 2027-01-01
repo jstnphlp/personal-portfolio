@@ -1,9 +1,9 @@
-// A crackling fire and typewriter keys. See public/sound/CREDITS.txt for where they come from.
+// A crackling fire, typewriter keys and a whoosh of flame. See public/sound/CREDITS.txt for where they come from.
 // Sound starts off, because browsers only allow it after the visitor clicks something.
 // The files are only downloaded when the visitor turns sound on.
 
 type Listener = () => void;
-type Studio = { context: AudioContext; out: GainNode; keys: AudioBuffer | null };
+type Studio = { context: AudioContext; out: GainNode; keys: AudioBuffer | null; whoosh: AudioBuffer | null };
 
 /** fire.mp3 is a 24 second loop with half a second of itself added at each end, so the join is never heard. */
 const FIRE_LOOP = { loopStart: 0.25, loopEnd: 24.25 };
@@ -57,15 +57,27 @@ export function typeKey(character: string) {
   source.start(0, strike * KEY_LENGTH, KEY_LENGTH);
 }
 
+/** The rush of the flames that sweep between projects. It is loudest as they cover the screen. */
+export function whoosh() {
+  if (!on || !studio?.whoosh) return;
+  const { context, out, whoosh: buffer } = studio;
+  const source = new AudioBufferSourceNode(context, { buffer, playbackRate: 0.96 + Math.random() * 0.08 });
+  source.connect(new GainNode(context, { gain: 0.7 })).connect(out);
+  source.start();
+}
+
 function open(): Studio {
   const context = new AudioContext();
   const out = new GainNode(context, { gain: 0 });
   out.connect(new DynamicsCompressorNode(context, { threshold: -10 })).connect(context.destination);
-  const made: Studio = { context, out, keys: null };
+  const made: Studio = { context, out, keys: null, whoosh: null };
 
   const load = async (file: string) => context.decodeAudioData(await (await fetch(`/sound/${file}`)).arrayBuffer());
   load('typewriter.wav').then((keys) => {
     made.keys = keys;
+  }, console.error);
+  load('whoosh.mp3').then((whoosh) => {
+    made.whoosh = whoosh;
   }, console.error);
   load('fire.mp3').then((buffer) => {
     const fire = new AudioBufferSourceNode(context, { buffer, loop: true, ...FIRE_LOOP });

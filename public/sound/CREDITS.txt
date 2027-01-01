@@ -1,6 +1,8 @@
-Both files are edited from recordings released as CC0 1.0 (public domain, no credit required).
+These files are edited from recordings released as CC0 1.0 (public domain, no credit required).
 
 typewriter.wav: "Typewriter sounds" by Cassie-OrbitGames
   https://opengameart.org/content/typewriter-sounds
-fire.mp3: the campfire recordings in the "game-sound-effects" pack, which lists them as CC0 from OpenGameArt
+fire.mp3 and part of whoosh.mp3: the campfire recordings in the "game-sound-effects" pack, which lists them as CC0 from OpenGameArt
   https://www.npmjs.com/package/game-sound-effects
+whoosh.mp3: also "SFX Kit" by Wyzowl, slowed down
+  https://github.com/wyzowl/sfx-kit

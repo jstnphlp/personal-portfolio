@@ -1,3 +1,4 @@
+import { whoosh } from '@/lib/sound';
 import { buildProgram, coverWithTriangle } from './engine';
 import { head } from './shaders';
 import { tints, type Tint } from './tints';
@@ -49,6 +50,7 @@ export function createSwoosh(): Swoosh | null {
     gl.uniform1f(at('rows'), window.innerHeight / DOT);
     now = { ...run, from: 0, covered: false };
     document.body.append(canvas);
+    whoosh();
     frame = requestAnimationFrame(draw);
   }
 
