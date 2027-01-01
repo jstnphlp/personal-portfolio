@@ -57,12 +57,14 @@ export function typeKey(character: string) {
   source.start(0, strike * KEY_LENGTH, KEY_LENGTH);
 }
 
-/** The rush of the flames that sweep between projects. It is loudest as they cover the screen. */
-export function whoosh() {
+/** The rush of the flames that sweep between projects. It is loudest as they cover the screen, and crosses from left to right with them. */
+export function whoosh(seconds: number) {
   if (!on || !studio?.whoosh) return;
   const { context, out, whoosh: buffer } = studio;
-  const source = new AudioBufferSourceNode(context, { buffer, playbackRate: 0.96 + Math.random() * 0.08 });
-  source.connect(new GainNode(context, { gain: 0.7 })).connect(out);
+  const source = new AudioBufferSourceNode(context, { buffer, playbackRate: 0.77 + Math.random() * 0.06 });
+  const side = new StereoPannerNode(context, { pan: -0.8 });
+  side.pan.linearRampToValueAtTime(0.8, context.currentTime + seconds);
+  source.connect(new GainNode(context, { gain: 0.7 })).connect(side).connect(out);
   source.start();
 }
 
