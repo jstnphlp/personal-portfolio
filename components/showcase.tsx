@@ -56,15 +56,20 @@ export function Showcase({ pictures, picture, tint, onNext }: Props) {
     };
     const ready = async () => {
       if (after instanceof HTMLImageElement) await after.decode();
-      else if (after && after.readyState < 2) {
-        after.preload = 'auto';
-        await new Promise((resolve) => after.addEventListener('loadeddata', resolve, { once: true }));
-      }
-    };
-    if (after instanceof HTMLVideoElement) {
+      if (!(after instanceof HTMLVideoElement)) return;
       after.controls = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (after.readyState) after.currentTime = 0;
-    }
+      if (after.readyState < 2) {
+        after.preload = 'auto';
+        // Some phones only load a recording once it plays.
+        after.play().catch(() => {});
+        await new Promise((resolve, reject) => {
+          after.addEventListener('loadeddata', resolve, { once: true });
+          window.setTimeout(reject, 2500);
+        });
+        after.pause();
+      }
+      after.currentTime = 0;
+    };
     ready().then(start, finish);
     return () => {
       current = false;
@@ -73,13 +78,20 @@ export function Showcase({ pictures, picture, tint, onNext }: Props) {
 
   return (
     <div ref={frame} className="showcase">
-      {pictures.map((each) => each.video ? (
-        <video key={each.src} data-src={each.src} src={each.video} poster={each.src} aria-label={each.alt} muted loop playsInline preload="metadata" data-on={each === shown || undefined} style={{ objectPosition: each.focus }} />
-      ) : (
-        <Image key={each.src} data-src={each.src} src={each.src} alt={each === shown ? each.alt : ''} width={each.width} height={each.height} unoptimized data-on={each === shown || undefined} style={{ objectPosition: each.focus }} />
-      ))}
+      {pictures.map((each) => {
+        const on = each === shown || undefined;
+        return each.src.endsWith('.mp4') ? (
+          <video key={each.src} data-src={each.src} aria-label={each.alt} muted loop playsInline preload="metadata" data-on={on}>
+            {/* 899px is just under the desk breakpoint in globals.css. */}
+            {each.phone && <source src={each.phone} media="(max-width: 899px)" type="video/mp4" />}
+            <source src={each.src} type="video/mp4" />
+          </video>
+        ) : (
+          <Image key={each.src} data-src={each.src} src={each.src} alt={each.alt} width={2000} height={1250} unoptimized data-on={on} style={{ objectPosition: each.focus }} />
+        );
+      })}
       <canvas ref={canvas} aria-hidden="true" />
-      {picture && !picture.video && <button type="button" aria-label="Next picture" onClick={onNext} className="absolute inset-0 cursor-pointer" />}
+      {picture && !picture.src.endsWith('.mp4') && <button type="button" aria-label="Next picture" onClick={onNext} className="absolute inset-0 cursor-pointer" />}
     </div>
   );
 }

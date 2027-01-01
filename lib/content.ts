@@ -9,11 +9,15 @@ export const tagline = 'Looking for my first software engineering role';
 export const story =
   'I spent about eight months starting two businesses. Neither took off the way I hoped, and both taught me a lot. Now I am starting from scratch as a software engineer.';
 
-/** `focus` is the part to keep in view when a phone crops the picture, as in CSS object-position. It must be two percentages. */
-export type Picture = { src: string; /** A silent recording to play instead, with `src` as its first frame. */ video?: string; label: string; alt: string; width: number; height: number; focus?: string };
+/**
+ * A screenshot (.webp) or silent recording (.mp4), 8 wide by 5 high. Phones crop it to 4 by 5.
+ * `focus` is the part of a screenshot they keep, as in CSS object-position. It must be two percentages.
+ * `phone` is a recording already cropped for them.
+ */
+export type Picture = { src: string; label: string; alt: string; focus?: string; phone?: string };
 
 /** A project with pictures shows them in place of the flame. */
-export type Project = { name: string; tint: Tint; summary: string; about: string; detail?: string; pictures?: Picture[] };
+export type Project = { name: string; tint: Tint; summary: string; about: string; detail?: string; pictures?: Picture[]; note?: string };
 
 export const projects: Project[] = [
   {
@@ -34,6 +38,13 @@ export const projects: Project[] = [
     summary: 'Onboarding for other web apps',
     about: 'Built to help our clients onboard new users. You write a guide once, and it appears inside the connected app without redeploying it. A step can wait until the user has really done the task.',
     detail: 'Next.js, TypeScript, Supabase',
+    note: 'The plant shop and its numbers are made up.',
+    pictures: [
+      { src: '/beacon/demo.mp4', phone: '/beacon/demo-phone.mp4', label: 'Demo', alt: 'A recording of a Beacon guide inside a demo plant shop. It welcomes a new user, points at each button in turn, and finishes once the first plant is saved.' },
+      { src: '/beacon/editor.webp', label: 'Editor', alt: 'The Beacon guide editor, with the steps of a guide on the left and a live preview on the right.', focus: '92% 50%' },
+      { src: '/beacon/guides.webp', label: 'Guides', alt: 'Two published guides in Beacon, each with its steps listed in order.', focus: '38% 50%' },
+      { src: '/beacon/analytics.webp', label: 'Analytics', alt: 'The Beacon analytics page with demo numbers: guides started, guides completed, and the step where people stopped.', focus: '38% 50%' },
+    ],
   },
 ];
 

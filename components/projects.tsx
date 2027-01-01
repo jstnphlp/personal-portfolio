@@ -40,18 +40,22 @@ export function Projects() {
           </li>
         ))}
       </ul>
-      <div className="relative -mx-5 flex h-[540px] flex-col items-center justify-center gap-3 px-5 [--stage:540px] desk:col-start-2 desk:row-span-4 desk:row-start-1 desk:mx-0 desk:h-(--stage) desk:px-0 desk:[--stage:clamp(600px,100svh,800px)]">
+      <div className="relative -mx-5 flex h-[540px] flex-col items-center justify-center px-5 [--stage:540px] desk:col-start-2 desk:row-span-4 desk:row-start-1 desk:mx-0 desk:h-(--stage) desk:px-0 desk:[--stage:clamp(600px,100svh,800px)]">
         <Fire scene="projects" tint={open.pictures ? null : open.tint} className="absolute inset-0" />
         {allPictures.length > 0 && <Showcase pictures={allPictures} picture={picture} tint={open.tint} onNext={next} />}
-        {open.pictures && (
-          <ul className="flex flex-wrap justify-center gap-x-6">
-            {open.pictures.map((each, i) => (
-              <li key={each.src} className="rise" style={turn(4 + i)}>
-                <button type="button" aria-pressed={each === picture} onClick={() => setPicture(each)} className="line cursor-pointer rounded-sm py-1.5 text-soft aria-pressed:text-ink">{each.label}</button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* Always takes the same space, so a burning picture never jumps. */}
+        <div className="flex h-[100px] flex-col items-center pt-3">
+          {open.pictures && (
+            <ul className="flex flex-wrap justify-center gap-x-6">
+              {open.pictures.map((each, i) => (
+                <li key={each.src} className="rise" style={turn(4 + i)}>
+                  <button type="button" aria-pressed={each === picture} onClick={() => setPicture(each)} className="line cursor-pointer rounded-sm py-1.5 text-soft aria-pressed:text-ink">{each.label}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {open.note && <p className="rise text-center text-sm text-soft" style={turn(7)}>{open.note}</p>}
+        </div>
       </div>
       <div aria-live="polite" className="min-h-[215px] max-w-[330px] desk:col-start-1 desk:row-start-3">
         <div key={open.name}>

@@ -107,10 +107,10 @@
   /* Pictures of a project. The canvas reaches past them so the flames have room, and only shows during a burn. */
   .showcase {
     position: relative;
-    width: 100%;
+    width: min(100%, (var(--stage) - 100px) * 0.8);
     aspect-ratio: 4 / 5;
     @variant desk {
-      width: min(100%, (var(--stage) - 130px) * 1.6);
+      width: min(100%, (var(--stage) - 140px) * 1.6);
       aspect-ratio: 8 / 5;
     }
     :is(img, video) {
@@ -133,6 +133,16 @@
       pointer-events: none;
     }
     &[data-burning] :is(img, video) {
+      visibility: hidden;
+    }
+    &:has([data-on])::after {
+      position: absolute;
+      inset: 0;
+      border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+      content: '';
+      pointer-events: none;
+    }
+    &[data-burning]::after {
       visibility: hidden;
     }
     &[data-burning] canvas {

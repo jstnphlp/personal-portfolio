@@ -8,7 +8,7 @@ const DOT = 9;
 
 // Fire climbs the picture. Above the fire is the old picture, scorched where the flames touch it. Below it is the new one.
 // Distances are in picture heights, measured from the bottom left corner of the picture.
-const burning = `uniform vec4 box; uniform vec2 has; uniform float way; uniform vec3 hot; uniform sampler2D before, after;
+const burning = `uniform vec4 box; uniform vec2 has; uniform float way, line; uniform vec3 hot; uniform sampler2D before, after;
 float ridge(vec2 p){ float r = 1. - abs(2. * n(p) - 1.); return r * r; }
 // Long pointed tongues that sway and climb.
 float licks(vec2 q){ q.x += .3 * (n(q * vec2(2.2, 2.) + 11.) - .5) + .09 * (n(q * vec2(7., 5.5)) - .5); return .6 * ridge(q * vec2(3.6, .8)) + .4 * ridge(q * vec2(8.5, 1.9) + 4.); }
@@ -21,6 +21,7 @@ void main(){
   vec4 page = mix(vec4(texture(after, at).rgb, 1.) * has.y, vec4(old, 1.) * has.x, S(-px, px, ahead)) * inside;
   // Two rows of flames stand on the burning edge: a pale one behind and a darker one in front.
   float power = S(0., .12, way) * S(1., .8, way), sides = S(-.03, .06, c.x) * S(asp + .03, asp - .06, c.x);
+  vec2 rim = min(at, 1. - at) * vec2(asp, 1.); page.rgb = mix(page.rgb, deep, .2 * step(min(rim.x, rim.y), line) * page.a);
   for (float k = 0.; k < 2.; k++) {
     mat2 R = mat2(.866, .5, -.5, .866); float size = mix(.75, 1., k); vec2 p = R * c * rows / size, cen = floor(p) + .5, d = transpose(R) * cen / rows * size;
     float up = d.y - edge(d.x) + .03, tall = mix(.42, .25, k) * mix(.45, 1., power) * mix(.7, 1.15, n(vec2(d.x * 1.7 + k * 9., time * 1.5)));
@@ -91,6 +92,7 @@ export function createBurner(canvas: HTMLCanvasElement, frame: HTMLElement): Bur
       load(1, after);
       gl.uniform4f(at('box'), (inner.left - outer.left) / outer.width, (outer.bottom - inner.bottom) / outer.height, inner.width / outer.width, inner.height / outer.height);
       gl.uniform2f(at('has'), before ? 1 : 0, after ? 1 : 0);
+      gl.uniform1f(at('line'), 1 / inner.height);
       gl.uniform1f(at('asp'), inner.width / inner.height);
       gl.uniform1f(at('rows'), inner.height / DOT);
       gl.uniform3fv(at('lit'), tints[tint].lit);
