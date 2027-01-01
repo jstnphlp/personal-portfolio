@@ -6,8 +6,9 @@ import { about, contact, menu, name, story, tagline } from '@/lib/content';
 export default function Home() {
   return (
     <>
-      <header className="relative h-[max(640px,100svh)] overflow-hidden">
-        <Fire scene="hero" className="absolute inset-x-0 top-[170px] bottom-0 desk:-top-[260px]" />
+      <header className="relative h-[max(640px,100svh)]">
+        {/* The fire runs on below the header, where its dots fade out. */}
+        <Fire scene="hero" className="absolute inset-x-0 top-[170px] -bottom-[80px] desk:-top-[260px] desk:-bottom-[160px]" />
         <h1 className="absolute top-6 left-5 desk:top-10 desk:left-10">{name}</h1>
         <div className="absolute inset-x-5 top-[54px] desk:inset-x-auto desk:top-auto desk:bottom-[30px] desk:left-10">
           <p className="mb-3.5 text-soft desk:mb-[22px] desk:max-w-[215px]">{tagline}</p>
@@ -26,19 +27,15 @@ export default function Home() {
             <h2>{about.school}</h2>
             <p className="text-soft">{about.words}</p>
           </div>
-          <dl className="grid max-w-[520px] grid-cols-[7em_1fr] content-start gap-x-5 gap-y-2.5">
-            {about.tools.map(({ label, value }) => (
-              <div key={label} className="contents">
-                <dt>{label}</dt>
-                <dd className="text-soft">{value}</dd>
-              </div>
-            ))}
+          <dl className="display max-w-[15em] text-pretty">
+            <dt>{about.tools.label}</dt>
+            <dd className="text-soft">{about.tools.value}</dd>
           </dl>
         </section>
       </main>
-      <footer id="contact" className="relative h-[640px] overflow-hidden desk:h-[800px]">
-        <Fire scene="footer" className="absolute inset-x-0 top-[130px] bottom-0 desk:top-0" />
-        <div className="absolute inset-x-5 top-0 desk:inset-x-10">
+      <footer id="contact" className="relative h-[max(560px,100svh)] overflow-hidden">
+        <Fire scene="footer" className="absolute inset-x-0 top-[150px] bottom-0 desk:top-0" />
+        <div className="absolute inset-x-5 top-6 desk:inset-x-10 desk:top-10">
           <h2 className="display">Say hello</h2>
           <Links links={contact} className="mt-[18px] gap-x-[26px]" />
         </div>

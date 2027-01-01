@@ -5,7 +5,7 @@ export const quad = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
 export const head = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform float asp, time, zoom; uniform vec2 mid; uniform sampler2D heat, vel, aux; uniform float rows, turn;
+precision highp float; in vec2 uv; out vec4 o; uniform float asp, time, zoom; uniform vec2 mid; uniform sampler2D heat, vel, aux; uniform float rows, turn, fade;
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1,0)), f.x), mix(h1(i + vec2(0,1)), h1(i + vec2(1,1)), f.x), f.y); }
 #define S(a,b,x) smoothstep(a,b,x)
@@ -50,7 +50,8 @@ void main(){ vec2 p = P; vec4 f = shape(p); vec2 e1 = 1.5 / vec2(textureSize(vel
   mat2 R = mat2(.866, .5, -.5, .866); vec2 p = R * (uv * vec2(asp, 1.)) * rows, cen = floor(p) + .5, fr = p - cen;
   vec2 cu = (transpose(R) * cen / rows) / vec2(asp, 1.); float t = L(cu, max(0., log2(460. / rows) - 1.)).r;
   // Dots grow with the heat, then shrink again where the fire is hottest, so the paper shines through.
-  float d = S(.02, .42, t) * (1. - .72 * S(.48, .98, t)) * .50 * turn, w = fwidth(p.x) * .75, a = S(w, -w, length(fr) - d) * step(.05, d);
+  // With fade, they also shrink to nothing toward the bottom, so the fire never ends in a straight line.
+  float d = S(.02, .42, t) * (1. - .72 * S(.48, .98, t)) * .50 * turn * S(0., max(fade, 1e-4), cu.y), w = fwidth(p.x) * .75, a = S(w, -w, length(fr) - d) * step(.05, d);
   o = vec4(mix(vec3(.16,.32,1.), vec3(.05,.12,.94), S(.1, .4, t)) * a, a);
    }`
 };

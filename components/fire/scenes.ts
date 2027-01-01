@@ -7,7 +7,9 @@ type Look = {
   dot: number;
   /** View shape (width / height) the flames were drawn for. Wider views push them to the right edge. */
   hug?: number;
-  /** Same, but wider views stretch the row of flames to both edges. */
+  /** How much of the height, from the bottom up, the dots take to grow to full size. */
+  fade?: number;
+  /** Same as `hug`, but wider views stretch the row of flames to both edges. */
   span?: number;
 };
 
@@ -21,8 +23,8 @@ const scenes: Record<SceneName, { startAt: number; lean: number; desk: Look; pho
   hero: {
     startAt: 63,
     lean: 0,
-    desk: { dot: 13.2, hug: 0.966, flames: [[0.48, -0.92, 0.6, 1.42], [0.16, -0.88, 0.36, 1.1], [0.82, -0.88, 0.36, 1.22], [-0.06, -0.84, 0.24, 0.74]] },
-    phone: { dot: 9, hug: 0.64, flames: [[0.2, -0.92, 0.56, 1.5], [-0.1, -0.88, 0.3, 1.02], [0.46, -0.88, 0.3, 1.2], [-0.27, -0.84, 0.18, 0.62]] },
+    desk: { dot: 13.2, fade: 0.36, hug: 0.966, flames: [[0.48, -0.92, 0.6, 1.42], [0.16, -0.88, 0.36, 1.1], [0.82, -0.88, 0.36, 1.22], [-0.06, -0.84, 0.24, 0.74]] },
+    phone: { dot: 9, fade: 0.36, hug: 0.64, flames: [[0.2, -0.92, 0.56, 1.5], [-0.1, -0.88, 0.3, 1.02], [0.46, -0.88, 0.3, 1.2], [-0.27, -0.84, 0.18, 0.62]] },
   },
   projects: {
     startAt: 71,
@@ -45,8 +47,8 @@ const scenes: Record<SceneName, { startAt: number; lean: number; desk: Look; pho
 /** The flames for a view of this shape, moved or stretched so they still reach the edges. */
 export function sceneFor(name: SceneName, aspect: number) {
   const { startAt, lean, desk, phone } = scenes[name];
-  const { flames, dot, hug, span } = window.innerWidth < DESK ? phone : desk;
+  const { flames, dot, hug, span, fade = 0 } = window.innerWidth < DESK ? phone : desk;
   const shift = hug ? Math.max(0, aspect - hug) * ZOOM : 0;
   const stretch = span ? Math.max(1, aspect / span) : 1;
-  return { startAt, lean, dot, flames: flames.map(([x, base, w, h]): Flame => [x * stretch + shift, base, w * stretch, h]) };
+  return { startAt, lean, dot, fade, flames: flames.map(([x, base, w, h]): Flame => [x * stretch + shift, base, w * stretch, h]) };
 }

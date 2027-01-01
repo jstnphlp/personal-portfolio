@@ -57,7 +57,7 @@ export function lightFire(host: HTMLElement, name: SceneName, onLost: () => void
       gl.bindTexture(gl.TEXTURE_2D, target.texture);
       gl.uniform1i(at(key), i);
     });
-    const all = { asp: aspect, time, zoom: ZOOM, dt: FRAME, lean: scene.lean, rows: canvas.clientHeight / scene.dot, turn: ink * ink * (3 - 2 * ink), ...values };
+    const all = { asp: aspect, time, zoom: ZOOM, dt: FRAME, lean: scene.lean, fade: scene.fade, rows: canvas.clientHeight / scene.dot, turn: ink * ink * (3 - 2 * ink), ...values };
     for (const [key, value] of Object.entries(all)) gl.uniform1f(at(key), value);
     gl.uniform4fv(at('fire'), scene.flames.flat());
     gl.uniform1i(at('fires'), scene.flames.length);
