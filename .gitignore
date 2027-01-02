@@ -5,6 +5,7 @@ build/
 .env*
 !.env.example
 .vercel/
+.wrangler/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Host_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { name } from '@/lib/content';
+import { address, name } from '@/lib/content';
 import { SmoothScroll } from '@/components/smooth-scroll';
 import { SoundSwitch } from '@/components/sound-switch';
 import './globals.css';
@@ -11,6 +11,7 @@ const hostGrotesk = Host_Grotesk({ subsets: ['latin'], weight: '400', variable: 
 const description = `The portfolio of ${name}, who is looking for a first software engineering role.`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(address),
   title: name,
   description,
   openGraph: { title: name, description, type: 'website' },
