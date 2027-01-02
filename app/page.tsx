@@ -26,8 +26,11 @@ export default function Home() {
         </section>
         <Projects />
         <Reveal as="section" id="about" aria-label="About" className="grid gap-x-10 gap-y-4 px-5 py-[90px] desk:grid-cols-[400px_1fr] desk:px-10 desk:pt-[170px] desk:pb-[150px]">
-          <h2 className="rise desk:pt-1.5" style={turn(0)}>{about.school}</h2>
-          <p className="rise max-w-[27em] text-[21px] leading-[1.38] tracking-[-0.02em] text-pretty text-soft desk:text-[28px]" style={turn(1)}>{about.words}</p>
+          <div className="desk:pt-1.5">
+            <h2 className="rise" style={turn(0)}>{about.school}</h2>
+            <p className="rise text-soft" style={turn(1)}>{about.year}</p>
+          </div>
+          <p className="rise max-w-[27em] text-[21px] leading-[1.38] tracking-[-0.02em] text-pretty text-soft desk:text-[28px]" style={turn(2)}>{about.words}</p>
         </Reveal>
       </main>
       <footer id="contact" className="relative h-[max(560px,100svh)] overflow-hidden">
