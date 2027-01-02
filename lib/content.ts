@@ -3,6 +3,9 @@
 
 import type { Tint } from '@/components/fire/tints';
 
+/** The site's public address. Link previews load their picture from here, so change it when the address changes. */
+export const address = 'https://justinphilipmartinez.vercel.app';
+
 export const name = 'Justin Philip Martinez';
 export const tagline = 'Looking for my first software engineering role';
 

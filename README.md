@@ -9,6 +9,14 @@ npm run dev
 
 Open http://localhost:3000. Run `npm run lint` and `npm run build` to check changes.
 
+## Hosting
+
+`npm run build` writes the whole site to `out` as plain files. Cloudflare Workers serves them, set up in `wrangler.jsonc`. To try the site the way Cloudflare runs it, run `npm run build` and then `npm start`.
+
+- `cloudflare/worker.ts` sends the recordings in pieces, which Safari needs to play them.
+- `public/_headers` tells browsers to keep files whose names change with every build.
+- `address` in `lib/content.ts` is the site's public address. Link previews use it.
+
 ## Where things are
 
 - `lib/content.ts` holds every word and link on the page. Text in [square brackets] is still to be filled in.

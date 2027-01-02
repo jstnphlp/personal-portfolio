@@ -1,0 +1,16 @@
+// Cloudflare settings. `npm run build` writes the site to `out`, and Cloudflare serves those files.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the project's name in the Cloudflare dashboard.
+  "name": "personal-portfolio",
+  "compatibility_date": "2026-12-31",
+  "preview_urls": true,
+  "previews": {},
+  "main": "cloudflare/worker.ts",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/beacon/*"]
+  }
+}
