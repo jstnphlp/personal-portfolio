@@ -43,8 +43,8 @@ export function Projects() {
       <div className="relative -mx-5 flex h-[540px] flex-col items-center justify-center px-5 [--stage:540px] desk:col-start-2 desk:row-span-4 desk:row-start-1 desk:mx-0 desk:h-(--stage) desk:px-0 desk:[--stage:clamp(600px,100svh,800px)]">
         <Fire scene="projects" tint={open.pictures ? null : open.tint} className="absolute inset-0" />
         {allPictures.length > 0 && <Showcase pictures={allPictures} picture={picture} tint={open.tint} onNext={next} />}
-        {/* Always takes the same space, so a burning picture never jumps. */}
-        <div className="flex h-[100px] flex-col items-center pt-3">
+        {/* Always takes the same space, so a burning picture never jumps. On larger screens it also keeps the labels above the sound switch. */}
+        <div className="flex h-[100px] flex-col desk:h-[120px] items-center pt-3">
           {open.pictures && (
             <ul className="flex flex-wrap justify-center gap-x-4 desk:gap-x-6">
               {open.pictures.map((each, i) => (

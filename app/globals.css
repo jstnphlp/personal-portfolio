@@ -33,12 +33,14 @@
 
 @layer components {
   /* Each project brings its own colours. The dots to match are in components/fire/tints.ts. */
-  [data-tint="teal"] {
+  [data-tint="teal"],
+  :has(#work[data-tint="teal"]) [data-over-work] {
     --color-ink: #2e5b64;
     --color-soft: #55767d;
     --color-faint: #78979e;
   }
-  [data-tint="red"] {
+  [data-tint="red"],
+  :has(#work[data-tint="red"]) [data-over-work] {
     --color-ink: #b8140b;
     --color-soft: #c9443a;
     --color-faint: #d6746b;
@@ -111,7 +113,7 @@
     width: min(100%, (var(--stage) - 100px) * 0.8);
     aspect-ratio: 4 / 5;
     @variant desk {
-      width: min(100%, (var(--stage) - 140px) * 1.6);
+      width: min(100%, (var(--stage) - 170px) * 1.6);
       aspect-ratio: 8 / 5;
     }
     :is(img, video) {
