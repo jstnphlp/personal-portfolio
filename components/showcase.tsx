@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { Picture } from '@/lib/content';
-import { createBurner, type Burner } from './fire/burn';
+import { burnUp } from '@/lib/sound';
+import { createBurner, LENGTH, type Burner } from './fire/burn';
 import type { Tint } from './fire/tints';
 
 type Props = {
@@ -49,6 +50,7 @@ export function Showcase({ pictures, picture, tint, onNext }: Props) {
       if (!current) return;
       if (!burner.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
       burner.current.burn(before, after, tint, finish);
+      burnUp(LENGTH / 1000);
       last.current = picture;
       host.dataset.printed = '';
     };

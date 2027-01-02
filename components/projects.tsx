@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { projects, type Project } from '@/lib/content';
+import { projects, type Picture, type Project } from '@/lib/content';
+import { click } from '@/lib/sound';
 import { turn } from '@/lib/turn';
 import { Fire } from './fire/fire';
 import { Reveal } from './reveal';
@@ -15,12 +16,18 @@ export function Projects() {
 
   function pick(project: Project) {
     if (project === open) return;
+    click();
     setOpen(project);
     setPicture(project.pictures?.[0] ?? null);
   }
+  function show(wanted: Picture) {
+    if (wanted === picture) return;
+    click();
+    setPicture(wanted);
+  }
   function next() {
     const all = open.pictures;
-    if (all && picture) setPicture(all[(all.indexOf(picture) + 1) % all.length]);
+    if (all && picture) show(all[(all.indexOf(picture) + 1) % all.length]);
   }
 
   // On phones the order is names, flame, details. On larger screens the flame stands to the right of both.
@@ -49,7 +56,7 @@ export function Projects() {
             <ul className="flex flex-wrap justify-center gap-x-4 desk:gap-x-6">
               {open.pictures.map((each, i) => (
                 <li key={each.src} className="rise" style={turn(4 + i)}>
-                  <button type="button" aria-pressed={each === picture} onClick={() => setPicture(each)} className="line cursor-pointer rounded-sm py-1.5 text-soft aria-pressed:text-ink">{each.label}</button>
+                  <button type="button" aria-pressed={each === picture} onClick={() => show(each)} className="line cursor-pointer rounded-sm py-1.5 text-soft aria-pressed:text-ink">{each.label}</button>
                 </li>
               ))}
             </ul>

@@ -3,7 +3,7 @@ import { head } from './shaders';
 import { tints, type Tint } from './tints';
 
 /** How long a picture takes to burn, in milliseconds. */
-const LENGTH = 1700;
+export const LENGTH = 1700;
 const DOT = 7;
 
 // Every picture is printed in the site's blue. `clear` goes from 0, flat dots like the flames, to 1, the clear picture.
