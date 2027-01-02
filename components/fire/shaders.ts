@@ -37,13 +37,13 @@ void main(){ vec2 v = texture(vel, uv - dt * texture(vel, uv).xy / (vec2(2. * as
   press: `uniform vec2 px; void main(){ o = vec4((texture(vel, uv + vec2(px.x, 0)).r + texture(vel, uv - vec2(px.x, 0)).r + texture(vel, uv + vec2(0, px.y)).r + texture(vel, uv - vec2(0, px.y)).r - texture(aux, uv).r) * .25, 0., 0., 1.); }`,
   fix: `uniform vec2 px; void main(){ vec2 v = texture(vel, uv).xy - .5 * vec2(texture(aux, uv + vec2(px.x, 0)).r - texture(aux, uv - vec2(px.x, 0)).r, texture(aux, uv + vec2(0, px.y)).r - texture(aux, uv - vec2(0, px.y)).r); vec2 b = S(vec2(0.), vec2(.03), uv) * S(vec2(0.), vec2(.03), 1. - uv); o = vec4(v * b.x * b.y, 0., 1.); }`,
   // r is heat, g is which strand of the fire this is, b is its age.
-  burn: `uniform float cool, width, tongue, dt; uniform vec4 hand; uniform float press;
+  burn: `uniform float cool, width, tongue, dt;
 void main(){ vec2 p = P; vec4 f = shape(p); vec2 e1 = 1.5 / vec2(textureSize(vel, 0));
   vec2 flow = V4(uv, e1) * vec2(.9, .7) + vec2(f.z * f.w, .5) * S(2.2, .9, f.x);
   vec4 q = textureLod(heat, uv - dt * flow / (vec2(2. * asp, 2.) * zoom), 0.);
   float id = q.r > .004 ? q.g / q.r : 0., age = q.b + dt, t = q.r;
   t = max(0., t - dt * cool * max(.5, .95 + tongue * 2.4 * (n(vec2(id * 5.5 + p.x * 1.5, time * .7)) - .42)) * (.5 + n(p * vec2(8., 4.) - vec2(0., time * 2.4))) * (.55 + 18. * S(.92, 1.3, f.x) + 1.3 * S(.55, 1., f.y)));
-  float e = S(1.02, .35, f.x) * S(.66, .18, f.y) * (.72 + .4 * n(vec2(p.x * 7. + 3., p.y * 5. - time * 2.8))); e = max(e, press * S(.16, .0, length(p - hand.xy)));
+  float e = S(1.02, .35, f.x) * S(.66, .18, f.y) * (.72 + .4 * n(vec2(p.x * 7. + 3., p.y * 5. - time * 2.8)));
   float b = .22 * S(0., .3, e); id = mix(id, .5 + .5 * clamp(f.x * sign(f.z), -1., 1.), q.r < .02 ? 1. : b); age *= 1. - b; t = max(t, mix(t, e, .3));
   o = vec4(t, id * t, age, 1.); }`,
   show: `void main(){

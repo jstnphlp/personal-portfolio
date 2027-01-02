@@ -32,7 +32,7 @@ export function lightFire(host: HTMLElement, name: SceneName, firstTint: Tint | 
   coverWithTriangle(gl);
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = { x: 9, y: 9, vx: 0, vy: 0, press: 0 };
+  const pointer = { x: 9, y: 9, vx: 0, vy: 0 };
   let scene = sceneFor(name, 1);
   let time = scene.startAt;
   let aspect = 1;
@@ -78,11 +78,10 @@ export function lightFire(host: HTMLElement, name: SceneName, firstTint: Tint | 
     }
     draw('fix', air[1], { vel: air[0], aux: pressure[0] });
     air.reverse();
-    draw('burn', heat[1], { heat: heat[0], vel: air[0] }, { cool: 1, tongue: 0.8, press: pointer.press });
+    draw('burn', heat[1], { heat: heat[0], vel: air[0] }, { cool: 1, tongue: 0.8 });
     heat.reverse();
     pointer.vx *= 0.86;
     pointer.vy *= 0.86;
-    pointer.press *= 0.9;
   }
 
   function steps(count: number, on: Targets) {
@@ -183,9 +182,6 @@ export function lightFire(host: HTMLElement, name: SceneName, firstTint: Tint | 
     }
     Object.assign(pointer, { x, y });
   }
-  function onDown(e: PointerEvent) {
-    Object.assign(pointer, place(e), { press: 1 });
-  }
   // The next touch or visit should not drag the fire across from where the last one ended.
   function onLeave() {
     pointer.x = 9;
@@ -203,7 +199,6 @@ export function lightFire(host: HTMLElement, name: SceneName, firstTint: Tint | 
     resize.disconnect();
     calm.removeEventListener('change', start);
     host.removeEventListener('pointermove', onMove);
-    host.removeEventListener('pointerdown', onDown);
     host.removeEventListener('pointerleave', onLeave);
     canvas.removeEventListener('webglcontextlost', lost);
     canvas.remove();
@@ -217,7 +212,6 @@ export function lightFire(host: HTMLElement, name: SceneName, firstTint: Tint | 
   canvas.addEventListener('webglcontextlost', lost);
   calm.addEventListener('change', start);
   host.addEventListener('pointermove', onMove);
-  host.addEventListener('pointerdown', onDown);
   host.addEventListener('pointerleave', onLeave);
   host.append(canvas);
   resize.observe(canvas);
