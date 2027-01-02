@@ -9,7 +9,7 @@ import type { Tint } from './fire/tints';
 type Props = {
   /** Every picture this can show. They wait in the page so that a burn never has to load one. */
   pictures: Picture[];
-  /** The one to show now, or null for none. When it changes, fire burns the old one away and the new one appears in dots that sharpen. */
+  /** The one to show now, or null for none. When it changes, fire burns the old one away and the new one sharpens out of dots behind it. */
   picture: Picture | null;
   tint: Tint;
   onNext: () => void;
