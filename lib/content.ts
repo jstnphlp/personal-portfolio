@@ -7,7 +7,7 @@ export const name = 'Justin Philip Martinez';
 export const tagline = 'Looking for my first software engineering role';
 
 export const story =
-  'I spent about eight months starting two businesses. Neither took off the way I hoped, and both taught me a lot. Now I am starting from scratch as a software engineer.';
+  'I spent about ten months starting two businesses. Neither took off the way I hoped, and both taught me a lot. Now I am starting from scratch as a software engineer.';
 
 /**
  * A screenshot (.webp) or silent recording (.mp4), 8 wide by 5 high. Phones crop it to 4 by 5.
