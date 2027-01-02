@@ -1,0 +1,10 @@
+These files are edited from recordings released as CC0 1.0 (public domain, no credit required).
+
+typewriter.wav: "Typewriter sounds" by Cassie-OrbitGames
+  https://opengameart.org/content/typewriter-sounds
+fire.mp3 and part of burn.mp3: the campfire recordings in the "game-sound-effects" pack, which lists them as CC0 from OpenGameArt
+  https://www.npmjs.com/package/game-sound-effects
+burn.mp3: also "SFX Kit" by Wyzowl, slowed down
+  https://github.com/wyzowl/sfx-kit
+click.wav: "UI Audio" by Kenney
+  https://kenney.nl/assets/ui-audio

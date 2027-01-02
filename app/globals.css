@@ -1,1 +1,215 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #1020a8;
+  --color-soft: #5664cf;
+  --color-faint: #7f8be0;
+  --font-sans: var(--font-host-grotesk), Arial, sans-serif;
+  /* Must match DESK in components/fire/scenes.ts. */
+  --breakpoint-desk: 900px;
+}
+
+@layer base {
+  html {
+    background: #fff;
+    color-scheme: light;
+    /* Hides the scrollbar. The page still scrolls by wheel, touch and keyboard. */
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  body {
+    color: var(--color-ink);
+    font-size: 18px;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  /* Each project brings its own colours. The dots to match are in components/fire/tints.ts. */
+  [data-tint="teal"],
+  :has(#work[data-tint="teal"]) [data-over-work] {
+    --color-ink: #2e5b64;
+    --color-soft: #55767d;
+    --color-faint: #78979e;
+  }
+  [data-tint="red"],
+  :has(#work[data-tint="red"]) [data-over-work] {
+    --color-ink: #b8140b;
+    --color-soft: #c9443a;
+    --color-faint: #d6746b;
+  }
+  [data-tint] {
+    color: var(--color-ink);
+  }
+
+  /* An underline that draws in from the left and leaves to the right. */
+  .line {
+    background: linear-gradient(currentColor, currentColor) 100% calc(100% - var(--line-up, 3px)) / 0 max(1px, 0.055em) no-repeat;
+    transition:
+      background-size 0.5s cubic-bezier(0.3, 0.7, 0.1, 1),
+      color 0.3s;
+    @media (hover: hover) {
+      &:hover {
+        background-position-x: 0;
+        background-size: 100% max(1px, 0.055em);
+      }
+    }
+  }
+
+  .display {
+    font-size: 31px;
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    @variant desk {
+      font-size: 48px;
+    }
+  }
+
+  .fire {
+    --picture: var(--phone);
+    touch-action: pan-y;
+    background: center / contain no-repeat;
+    @variant desk {
+      --picture: var(--desk);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .fire[data-scene="hero"] {
+    background-position: right bottom;
+  }
+  .fire[data-scene="footer"] {
+    background-size: 100% 100%;
+  }
+  /* Leaves time for the dots to shrink away first. */
+  .fire[data-out] {
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+  }
+  /* The picture is only fetched when the live fire cannot run. */
+  .fire[data-picture] {
+    background-image: var(--picture);
+  }
+  /* Used as a stencil here, so the picture can take the project's colour. */
+  .fire[data-scene="projects"][data-picture] {
+    background: var(--color-ink);
+    mask: var(--picture) center / contain no-repeat;
+  }
+
+  /* Pictures of a project. The canvas reaches past them so the flames and loose dots have room. It prints them in blue.
+     Without the canvas, the same blue comes from a colour laid over a grey picture. */
+  .showcase {
+    position: relative;
+    width: min(100%, (var(--stage) - 100px) * 0.8);
+    aspect-ratio: 4 / 5;
+    @variant desk {
+      width: min(100%, (var(--stage) - 170px) * 1.6);
+      aspect-ratio: 8 / 5;
+    }
+    :is(img, video) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      visibility: hidden;
+    }
+    :is(img, video)[data-on] {
+      visibility: visible;
+    }
+    canvas {
+      position: absolute;
+      inset: -170px -20px -40px;
+      width: calc(100% + 40px);
+      height: calc(100% + 210px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    :is(img, video) {
+      filter: grayscale(1);
+    }
+    &:has([data-on]) {
+      isolation: isolate;
+    }
+    &:has([data-on])::after {
+      position: absolute;
+      inset: 0;
+      background: var(--color-ink);
+      mix-blend-mode: screen;
+      content: '';
+      pointer-events: none;
+    }
+    /* Still on the page, so that recordings keep playing and keep their descriptions. */
+    &[data-printed] :is(img, video) {
+      opacity: 0;
+    }
+    &[data-printed]::after {
+      display: none;
+    }
+    &[data-printed] canvas {
+      visibility: visible;
+    }
+  }
+  @media (scripting: none) {
+    .fire {
+      background-image: var(--picture);
+    }
+  }
+}
+
+/* Motion is only for visitors who have scripts on and have not asked for less movement.
+   Everyone else sees the whole page at once. */
+.caret {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] .rise {
+    opacity: 0;
+  }
+  [data-shown] .rise {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--turn, 0) * 90ms) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .untyped {
+    opacity: 0;
+  }
+  /* Takes no width, so the lines never wrap differently while typing. */
+  .caret {
+    display: inline-block;
+    width: 0;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    box-shadow: 0 0 0 1.5px currentColor;
+    animation: blink 1s steps(1) infinite;
+  }
+  .caret[data-done] {
+    animation: blink 1s steps(1) 3 forwards;
+  }
+  @keyframes blink {
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
