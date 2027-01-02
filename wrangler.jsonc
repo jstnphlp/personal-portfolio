@@ -2,7 +2,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Must match the project's name in the Cloudflare dashboard.
-  "name": "justinphilipmartinez",
+  "name": "personal-portfolio",
   "compatibility_date": "2026-12-31",
   "preview_urls": true,
   "previews": {},
