@@ -57,17 +57,19 @@ export const about = {
 /** Without an `href`, the label shows as plain text, so the site never has a link that goes nowhere. */
 export type SiteLink = { label: string; href?: string };
 
-// Put the résumé at public/resume.pdf, then add href: '/resume.pdf' to both résumé lines.
+/** To update the résumé, replace this file in public. Use the copy without a phone number, because anyone can read it. */
+const resume = '/Justin-Philip-Martinez-Resume.pdf';
+
 export const menu: SiteLink[] = [
   { label: 'Work', href: '#work' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
-  { label: '[Résumé]' },
+  { label: 'Résumé', href: resume },
 ];
 
 export const contact: SiteLink[] = [
   { label: 'justinphilipmartinez@gmail.com', href: 'mailto:justinphilipmartinez@gmail.com' },
   { label: 'GitHub', href: 'https://github.com/jstnphlp' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/justin-philip-martinez/' },
-  { label: '[Résumé PDF]' },
+  { label: 'Résumé PDF', href: resume },
 ];
