@@ -9,7 +9,7 @@ import type { Tint } from './fire/tints';
 type Props = {
   /** Every picture this can show. They wait in the page so that a burn never has to load one. */
   pictures: Picture[];
-  /** The one to show now, or null for none. When it changes, fire burns the old one away. */
+  /** The one to show now, or null for none. When it changes, fire burns the old one away and the new one appears in dots that sharpen. */
   picture: Picture | null;
   tint: Tint;
   onNext: () => void;
@@ -42,17 +42,15 @@ export function Showcase({ pictures, picture, tint, onNext }: Props) {
       setShown(picture);
       // Recordings play by themselves, unless the visitor asked for less movement. Then the controls show.
       if (after instanceof HTMLVideoElement && !after.controls) after.play().catch(() => {});
-      // The canvas already looks the same, so it can leave once the real picture is on the page.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (current) delete host.dataset.burning;
-      }));
+      // From here the canvas keeps printing the picture. With nothing to show, it leaves.
+      if (!picture) delete host.dataset.printed;
     };
     const start = () => {
       if (!current) return;
       if (!burner.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
       burner.current.burn(before, after, tint, finish);
       last.current = picture;
-      host.dataset.burning = '';
+      host.dataset.printed = '';
     };
     const ready = async () => {
       if (after instanceof HTMLImageElement) await after.decode();

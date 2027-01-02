@@ -104,7 +104,8 @@
     mask: var(--picture) center / contain no-repeat;
   }
 
-  /* Pictures of a project. The canvas reaches past them so the flames have room, and only shows during a burn. */
+  /* Pictures of a project. The canvas reaches past them so the flames and loose dots have room. It prints them in blue.
+     Without the canvas, the same blue comes from a colour laid over a grey picture. */
   .showcase {
     position: relative;
     width: min(100%, (var(--stage) - 100px) * 0.8);
@@ -132,20 +133,28 @@
       visibility: hidden;
       pointer-events: none;
     }
-    &[data-burning] :is(img, video) {
-      visibility: hidden;
+    :is(img, video) {
+      filter: grayscale(1);
+    }
+    &:has([data-on]) {
+      isolation: isolate;
     }
     &:has([data-on])::after {
       position: absolute;
       inset: 0;
-      border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+      background: var(--color-ink);
+      mix-blend-mode: screen;
       content: '';
       pointer-events: none;
     }
-    &[data-burning]::after {
-      visibility: hidden;
+    /* Still on the page, so that recordings keep playing and keep their descriptions. */
+    &[data-printed] :is(img, video) {
+      opacity: 0;
     }
-    &[data-burning] canvas {
+    &[data-printed]::after {
+      display: none;
+    }
+    &[data-printed] canvas {
       visibility: visible;
     }
   }

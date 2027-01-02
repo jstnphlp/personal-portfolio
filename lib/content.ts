@@ -38,12 +38,10 @@ export const projects: Project[] = [
     summary: 'Onboarding for other web apps',
     about: 'Built to help our clients onboard new users. You write a guide once, and it appears inside the connected app without redeploying it. A step can wait until the user has really done the task.',
     detail: 'Next.js, TypeScript, Supabase',
-    note: 'The plant shop and its numbers are made up.',
+    note: 'The plant shop is made up for the demo.',
     pictures: [
       { src: '/beacon/make.mp4', phone: '/beacon/make-phone.mp4', label: 'Editor', alt: 'A recording of the Beacon dashboard. Someone writes a new guide while the live preview updates, saves it as a draft and publishes it.' },
       { src: '/beacon/demo.mp4', phone: '/beacon/demo-phone.mp4', label: 'In an app', alt: 'A recording of a Beacon guide inside a demo plant shop. It welcomes a new user, points at each button in turn, and finishes once the first plant is saved.' },
-      { src: '/beacon/guides.webp', label: 'Guides', alt: 'Two published guides in Beacon, each with its steps listed in order.', focus: '38% 50%' },
-      { src: '/beacon/analytics.webp', label: 'Analytics', alt: 'The Beacon analytics page with demo numbers: guides started, guides completed, and the step where people stopped.', focus: '38% 50%' },
     ],
   },
 ];
